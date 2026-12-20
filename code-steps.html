@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Steps · Python &amp; GitHub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#1c2541;font:17px/1.55 system-ui,sans-serif}header,main{max-width:1050px;margin:auto;padding:24px;display:flex;gap:32px}header{align-items:center;justify-content:space-between}strong{font-size:22px;letter-spacing:-1px}b{background:#503bba;color:white;padding:6px 10px;border-radius:12px;font: bold 19px monospace}small{color:#59627a;font-size:14px}aside{width:260px}article,aside{background:white;border:1px solid #dfe2ec;border-radius:22px;padding:26px;align-self:flex-start}article{flex:1;min-width:0;padding:36px}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1.5px;line-height:1.15;margin:12px 0}h2{font-size:18px;margin:0}p{margin:14px 0 22px}button,input{font:inherit;border:0;border-radius:10px;padding:12px 16px}button{cursor:pointer;background:#503bba;color:white;font-weight:600;font-size:15px}button:hover{filter:brightness(.91)}nav button,#hint{background:white;color:#515973}nav button{text-align:left;width:100%;margin:3px 0;padding:12px}nav button[aria-current=true],#hint{background:#efebff;color:#503bba}progress{width:100%;accent-color:#503bba;height:14px;margin:10px 0 16px}pre{background:#19233c;color:#aaf2ce;border-radius:14px;padding:22px;overflow:auto;font:17px/1.65 monospace;margin:10px 0 22px}label{display:block;font-weight:650}input{width:100%;border:1px solid #abb1c6;margin:12px 0 18px;font-family:monospace}#step{color:#5943be;font-weight:700;letter-spacing:1.5px;font-size:13px}#feedback:not(:empty){background:#edf6f4;padding:14px;border-radius:12px;margin-top:16px}#actions{display:flex;gap:10px;flex-wrap:wrap}#save{display:block;margin-top:16px}select{display:none}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9179ff;outline-offset:2px}
+@media(max-width:760px){header,main{padding:14px;gap:12px}main{flex-direction:column}aside,article{width:100%;padding:19px}nav,aside h2,header small{display:none}select{display:block;width:100%;padding:10px;font:inherit;border:1px solid #ccc;border-radius:10px;background:white;color:inherit}progress{margin:4px 0}#save{margin-top:5px}pre{font-size:15px;padding:14px}}
+#courses{display:flex;background:#e7e8f2;padding:4px;border-radius:14px}#courses button{padding:9px 13px}#courses button[aria-pressed=false]{background:transparent;color:#414968}header{flex-wrap:wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<header><strong><b>&gt;_</b> Code Steps</strong><div id="courses"><button id="python">Python</button><button id="github">GitHub</button></div></header>
+<main><aside><h2>Learning path</h2><small id="count"></small><progress max="8" value="0" aria-label="Completed lessons"></progress><nav aria-label="Lessons"></nav><select aria-label="Choose lesson"></select><small id="save"></small></aside>
+<article><div id="step"></div><h1 tabindex="-1"></h1><p id="intro"></p><small id="example"></small><pre></pre>
+<form><label for="answer"></label><input id="answer" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><div id="actions"><button id="check">Check answer</button><button type="button" id="hint">Show hint</button></div></form><div role="status" id="feedback"></div></article></main>
+<script>
+// Each exercise checks a prediction or one missing piece, never executes input.
+const python = [
+ ['First output','Say hello','Python follows instructions one line at a time. The print() function displays a value. Quotes mark text, called a string.','print("Hello, Python!")','What appears on screen?','Hello, Python!','Copy the text inside the quotes, including punctuation.','The quotes tell Python where the string starts and ends. They are not printed.'],
+ ['Variables','Give a value a name','Use = to store a value under a name. Use the name without quotes to get that value back.','city = "Chicago"\nprint(___)','Replace ___ to display Chicago using the variable.','city','Look to the left of the equals sign.','print(city) looks up the value Chicago. With quotes, print("city") would display city.'],
+ ['Numbers','Calculate a total','Python uses * for multiplication and + for addition. It multiplies first. Here each notebook costs $4 and delivery costs $2.','books = 3\nprint(books * 4 + 2)','What number does Python print?','14','Multiply 3 by 4, then add delivery.','Three notebooks cost 12. Adding 2 gives 14.'],
+ ['Lists','Pick an item','A list keeps values in order. Square brackets select a position, called an index. Python counts from 0.','colors = ["red", "blue", "gold"]\nprint(colors[1])','Which color appears on screen?','blue','The first color is at index 0.','Index 1 picks the second item, blue. Index 2 would give gold.'],
+ ['Conditions','Choose a path','An if statement runs its indented lines when a test is true. Otherwise, else runs. The operator >= means greater than or equal to.','score = 5\nif score >= 5:\n    print("Pass")\nelse:\n    print("Retry")','What message appears?','Pass','Does an equal score meet the test?','5 equals 5, so the test is true and Python skips the else block.'],
+ ['Loops','Repeat a step','A for loop visits each item in order. The indented line runs once per item. range(3) gives 0, 1 and 2.','for number in range(3):\n    print(number + 1)','What is the last number printed?','3','Add 1 to the last value in the range.','The loop prints 1, then 2, then 3 on separate lines.'],
+ ['Functions','Reuse a calculation','def defines a function. Calling it gives the input a local name. return sends the result back to the caller.','def double(n):\n    return n * 2\n\nprint(double(6))','What number appears?','12','Replace n with 6 in the return line.','double(6) returns 6 times 2. The outer print displays 12.'],
+ ['Final challenge','Total a shopping list','Combine a list, a loop and a variable. Each trip through the loop replaces total with its old value plus the next price.','prices = [4, 6, 3]\ntotal = 0\nfor price in prices:\n    total = total + price\nprint(total)','What number is printed after the loop?','13','Start at 0. Add 4, then 6, then 3.','The running total goes from 0 to 4 to 10 to 13. The final print is outside the loop, so it runs once.']
+];
+const $ = selector => document.querySelector(selector);
+const github = [
+ ['Repositories','Find your project','Git tracks changes to files. GitHub hosts Git projects online. Each project lives in a repository, or repo. In a GitHub address, the owner comes first, then the repository name.','github.com/indigo/hello-python','What is the repository name?','hello-python','Look after the last slash.','indigo is the owner. hello-python is the repository.'],
+ ['README','Meet the project','A README is the introduction GitHub displays on a repository page. It often explains how to install and run the project. The .md ending means Markdown, a plain text format.','hello-python/\n  README.md\n  hello.py','Which filename would you open for instructions?','README.md','Include the .md extension.','README.md explains the project. hello.py contains Python code.'],
+ ['Issues','Describe a problem','An issue tracks a bug, idea or task. On GitHub, open Issues, choose New issue and describe what you expected and what happened. GitHub assigns a number.','Issues\n#12  Fix greeting typo\n#13  Add a Spanish greeting','Which issue number tracks a typo? Enter digits only.','12','Look for the word typo.','You can refer to this report as #12 in a discussion.'],
+ ['Branches','Try a change safely','A branch is a line of work. To keep edits separate from main, open the branch menu on the Code tab and create a branch from main.','Branch menu\n  main\n  fix-greeting','Which branch should you select for the typo fix instead of main?','fix-greeting','Use the full name with a hyphen.','You can edit on fix-greeting while main stays unchanged.'],
+ ['Commits','Save a snapshot','On your branch, open hello.py and choose the pencil icon to edit. Commit changes saves a snapshot with a message describing the edit.','Before: print("Helo")\nAfter:  print("Hello")\n\nA. Update file\nB. Correct spelling of Hello','Which commit message explains the change better? Type A or B.','B','Which message would help you find this fix later?','A specific message makes project history easier to understand.'],
+ ['Pull requests','Ask for review','Open Pull requests, then New pull request. The compare branch contains your work. The base branch is where you want the change to go. Check the diff, which shows what changed.','base: main  ←  compare: fix-greeting','Which branch will receive the change if merged?','main','Read the base label.','The pull request proposes the fix for main. Opening it does not merge it.'],
+ ['Review','Read the changes','On Files changed, a minus marks a removed line and a plus marks an added line. Reviewers can comment before a merge.','- print("Helo")\n+ print("Hello")','What word will the new line print?','Hello','Read the line starting with + and leave out the quotes.','The added line corrects the typo. The + is a review marker, not Python code.'],
+ ['Merge','Bring the fix into main','After required reviews and checks pass, someone with permission can merge the pull request. This brings the proposed work into the base branch. Closing without merging leaves it out.','A. Close without merging\nB. Merge pull request','Which action puts the approved fix into main? Type A or B.','B','Choose the action that combines the work.','Merging brings the fix into main. You just practiced a GitHub workflow without changing a real project.']
+];
+let lessons, key, current, solved;
+const progress = {python:new Set(), github:new Set()};
+let done;
+function course(name) {
+  lessons = name === 'python' ? python : github;
+  key = name + '-steps-v1';
+  done = progress[name];
+  $('#save').textContent = '';
+  $('#example').textContent = name === 'python' ? 'PYTHON 3' : 'GITHUB · PRACTICE EXAMPLE';
+  for (const id of ['python','github']) $('#'+id).setAttribute('aria-pressed',id === name);
+
+try {
+  const saved = JSON.parse(localStorage.getItem(key) || '[]');
+  for (const i of saved) if (Number.isInteger(i) && lessons[i]) done.add(i);
+} catch { $('#save').textContent = 'Progress stays in this tab only.'; }
+  show(Math.max(0,next()), false);
+}
+function path() {
+  $('#count').textContent = done.size + ' of ' + lessons.length + ' complete';
+  $('progress').max = lessons.length;
+  $('progress').value = done.size;
+  $('nav').replaceChildren(); $('select').replaceChildren();
+  lessons.forEach(([name], i) => {
+    const title = (done.has(i) ? '✓' : '0' + (i+1)) + '  ' + name;
+    const button = document.createElement('button');
+    button.textContent = title;
+    button.setAttribute('aria-current', i === current);
+    button.onclick = () => show(i);
+    $('nav').append(button);
+    $('select').add(new Option(title, i, false, i === current));
+  });
+}
+function show(i, focus = true) {
+  current = i; solved = false;
+  path();
+  $('#step').textContent = 'LESSON ' + (i+1) + ' / ' + lessons.length;
+  ['h1','#intro','pre','label'].forEach((selector,j) => $(selector).textContent = lessons[i][j+1]);
+  $('#answer').value = ''; $('#answer').disabled = false;
+  $('#hint').hidden = false; $('#feedback').textContent = '';
+  $('#check').textContent = 'Check answer';
+  if (focus) $('h1').focus();
+}
+$('select').onchange = e => show(Number(e.target.value));
+$('#hint').onclick = () => $('#feedback').textContent = lessons[current][6];
+const next = () => lessons.findIndex((_,i) => !done.has(i));
+$('form').onsubmit = event => {
+  event.preventDefault();
+  if (solved) return show(next() < 0 ? (current+1)%lessons.length : next());
+  const lesson = lessons[current];
+  const answer = $('#answer').value.trim();
+  if ((lessons === github ? answer.toLowerCase() : answer) !== (lessons === github ? lesson[5].toLowerCase() : lesson[5])) {
+    $('#feedback').textContent = 'Not quite. ' + lesson[6] + ' Try again.';
+    $('#answer').select(); return;
+  }
+  solved = true; done.add(current); path();
+  try {
+    localStorage.setItem(key, JSON.stringify([...done]));
+    $('#save').textContent = 'Saved in this browser.';
+  } catch { $('#save').textContent = 'Progress stays in this tab only.'; }
+  $('#answer').disabled = true; $('#hint').hidden = true;
+  $('#feedback').textContent = 'Correct! ' + lesson[7] + (next() < 0 ? ' You completed all eight lessons!' : '');
+  $('#check').textContent = next() < 0 ? 'Keep practicing →' : 'Next lesson →';
+  $('#check').focus();
+};
+$('#python').onclick = () => course('python');
+$('#github').onclick = () => course('github');
+course('python');
+</script></html>
